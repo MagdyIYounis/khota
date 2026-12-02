@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خطة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/common.css">
+<style>
+  /* ================= table of contents ================= */
+  .toc a {
+    display: block; padding: 5px 12px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); text-decoration: none;
+    border-inline-start: 2px solid var(--line); unicode-bidi: plaintext; text-align: start;
+  }
+  .toc a.l3 { padding-inline-start: 24px; font-size: 13px; color: var(--muted); }
+  .toc a:hover { color: var(--ink); border-color: var(--line-2); }
+  .toc a.active { color: var(--accent); border-color: var(--accent); font-weight: 500; }
+
+  /* ================= document ================= */
+  .paper { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 48px 56px 56px; min-width: 0; position: relative; }
+  @media (max-width: 640px) { .paper { padding: 28px 20px; border-radius: 12px; } }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+
+  #doc { font-size: var(--fs); line-height: 1.95; color: var(--ink); }
+  #doc :is(p, h1, h2, h3, h4, h5, h6, li, blockquote, td, th) { unicode-bidi: plaintext; text-align: start; }
+  #doc > :first-child { margin-top: 0; }
+  #doc h1 { font-size: 1.85em; line-height: 1.35; font-weight: 700; margin: 0 0 .7em; letter-spacing: -.01em; }
+  #doc h2 { font-size: 1.3em; font-weight: 700; line-height: 1.5; margin: 2em 0 .6em; display: flex; align-items: center; gap: 10px; }
+  #doc h2::before { content: ""; width: 4px; height: 1.1em; border-radius: 4px; background: var(--accent); flex: none; }
+  #doc h3 { font-size: 1.1em; font-weight: 600; margin: 1.6em 0 .4em; }
+  #doc h4, #doc h5, #doc h6 { font-size: 1em; font-weight: 600; margin: 1.3em 0 .3em; color: var(--ink-2); }
+  #doc p { margin: .7em 0; color: var(--ink-2); }
+  #doc strong { color: var(--ink); font-weight: 600; }
+  #doc a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  #doc ul, #doc ol { margin: .6em 0; padding-inline-start: 1.5em; color: var(--ink-2); }
+  #doc li { margin: .35em 0; padding-inline-start: .3em; }
+  #doc li::marker { color: var(--accent); font-weight: 600; }
+  #doc ol > li::marker { font-family: var(--mono); font-size: .85em; }
+  #doc li.task { list-style: none; margin-inline-start: -1.5em; display: flex; gap: 10px; align-items: flex-start; }
+  #doc li.task .box { flex: none; width: 18px; height: 18px; margin-top: .45em; border-radius: 6px; border: 1.5px solid var(--line-2); display: grid; place-items: center; background: var(--surface); }
+  #doc li.task.done .box { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  #doc li.task.done .t { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line-2); }
+  #doc blockquote { margin: 1.1em 0; padding: 12px 18px; border-radius: 12px; background: var(--accent-2); border: 0; color: var(--ink-2); }
+  #doc blockquote p { margin: .2em 0; }
+  #doc hr { border: 0; height: 1px; background: var(--line); margin: 2.2em 0; }
+  #doc code { font-family: var(--mono); font-size: .82em; background: var(--code-bg); color: var(--code-ink); padding: .15em .45em; border-radius: 6px; border: 1px solid var(--line); direction: ltr; unicode-bidi: isolate; }
+  #doc .code { direction: ltr; text-align: left; margin: 1.2em 0; border-radius: 12px; overflow: hidden; background: var(--code-bg); border: 1px solid var(--line); }
+  #doc .code-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 14px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); font-family: var(--mono); }
+  #doc .code-head button { border: 0; background: none; color: var(--muted); cursor: pointer; font-family: var(--font); font-size: 12px; padding: 2px 8px; border-radius: 6px; }
+  #doc .code-head button:hover { background: var(--surface); color: var(--ink); }
+  #doc pre { margin: 0; padding: 14px 16px; overflow-x: auto; line-height: 1.65; }
+  #doc pre code { background: none; border: 0; padding: 0; font-size: .82em; unicode-bidi: normal; }
+  #doc .table-wrap { overflow-x: auto; margin: 1.2em 0; border: 1px solid var(--line); border-radius: 12px; }
+  #doc table { border-collapse: collapse; width: 100%; font-size: .92em; }
+  #doc th, #doc td { padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  #doc th { background: var(--surface-2); font-weight: 600; color: var(--ink); }
+  #doc tr:last-child td { border-bottom: 0; }
+  #doc td { color: var(--ink-2); }
+
+  /* commentable blocks */
+  #doc .blk { position: relative; border-radius: 8px; transition: background .15s; }
+  #doc .blk:hover { background: color-mix(in srgb, var(--accent-2) 55%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-2) 55%, transparent); }
+  #doc .blk.annotated { background: color-mix(in srgb, var(--mark) 60%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--mark) 60%, transparent); }
+  .add-btn {
+    position: absolute; top: 0; inset-inline-end: -46px; width: 30px; height: 30px; border-radius: 9px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer;
+    display: grid; place-items: center; opacity: 0; transition: opacity .15s, color .15s; box-shadow: var(--shadow-sm);
+  }
+  #doc[dir="ltr"] .add-btn { inset-inline-end: auto; right: -46px; }
+  #doc[dir="rtl"] .add-btn { inset-inline-end: auto; left: -46px; }
+  .add-btn svg { width: 16px; height: 16px; }
+  #doc .blk:hover > .add-btn, .add-btn:focus-visible { opacity: 1; }
+  .add-btn:hover { color: var(--accent); border-color: var(--accent); }
+  /* Tables and code blocks clip their overflow, so their button sits inside the corner. */
+  #doc[dir] .table-wrap > .add-btn { top: 6px; left: 6px; right: auto; }
+  #doc[dir="ltr"] .table-wrap > .add-btn { left: auto; right: 6px; }
+  #doc[dir] .code > .add-btn { top: 3px; right: 64px; left: auto; width: 26px; height: 26px; }
+  @media (max-width: 640px) { #doc[dir] .blk:not(.table-wrap):not(.code) > .add-btn { left: auto; right: auto; inset-inline-end: -8px; top: -8px; } }
+
+  #doc mark { background: var(--mark); color: inherit; border-radius: 3px; box-shadow: inset 0 -2px 0 var(--mark-line); cursor: pointer; padding: 0 1px; }
+  #doc mark.del { background: var(--del); box-shadow: inset 0 -2px 0 var(--danger); text-decoration: line-through; text-decoration-color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="side-start toc" id="toc"></nav>
+  <article class="paper">
+    <div class="meta" id="meta"></div>
+    <div id="doc" data-i18n="loading"></div>
+  </article>
+  <aside class="panel" id="panel"></aside>
+</div>
+
+<script src="/common.js"></script>
+<script>
+"use strict";
+const { $ } = Khota;
+
+/* ================= tiny markdown renderer ================= */
+function safeUrl(u) {
+  const url = u.replace(/&amp;/g, "&");
+  return /^(https?:|mailto:|#|\/|\.)/i.test(url) ? esc(url) : "#";
+}
+function inline(src) {
+  const codes = [];
+  let s = src.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
+  s = esc(s);
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, url) => `<img alt="${alt}" src="${safeUrl(url)}" style="max-width:100%;border-radius:10px">`);
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, url) => `<a href="${safeUrl(url)}" target="_blank" rel="noopener">${t}</a>`);
+  s = s.replace(/\*\*([^*]+)\*\*|__([^_]+)__/g, (_, a, b) => `<strong>${a || b}</strong>`);
+  s = s.replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
+  s = s.replace(/~~([^~]+)~~/g, "<del>$1</del>");
+  s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code dir="ltr">${esc(codes[+i])}</code>`);
+  return s;
+}
+const dirAttr = (text) => { const d = firstStrongDir(text); return d ? ` dir="${d}"` : ""; };
+const plain = (s) => s.replace(/`([^`]*)`/g, "$1").replace(/[*_~]/g, "");
+
+let headingSeq = 0;
+function renderMarkdown(md, top = true) {
+  const lines = md.replace(/\r\n?/g, "\n").split("\n");
+  const out = [];
+  let i = 0;
+  const blk = top ? ' class="blk"' : "";
+  const isBlank = (l) => /^\s*$/.test(l);
+  const listRe = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+  const startsBlock = (l) =>
+    /^(#{1,6})\s/.test(l) || /^\s*```/.test(l) || /^\s*>/.test(l) || listRe.test(l) ||
+    /^\s*([-*_])(\s*\1){2,}\s*$/.test(l) || /^\s*\|.*\|\s*$/.test(l);
+
+  while (i < lines.length) {
+    const line = lines[i];
+    if (isBlank(line)) { i++; continue; }
+
+    let m = line.match(/^\s*(```+|~~~+)\s*([\w+#.-]*)/);
+    if (m) {
+      const fence = m[1], lang = m[2];
+      const buf = [];
+      i++;
+      while (i < lines.length && !lines[i].trim().startsWith(fence)) buf.push(lines[i++]);
+      i++;
+      out.push(`<div class="code${top ? " blk" : ""}" dir="ltr"><div class="code-head"><span>${esc(lang || "code")}</span><button class="copy" type="button" data-i18n="copy"></button></div><pre><code>${esc(buf.join("\n"))}</code></pre></div>`);
+      continue;
+    }
+
+    m = line.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/);
+    if (m) {
+      const n = m[1].length;
+      out.push(`<h${n} id="h-${++headingSeq}"${blk}${dirAttr(m[2])}>${inline(m[2])}</h${n}>`);
+      i++; continue;
+    }
+
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) { out.push("<hr>"); i++; continue; }
+
+    if (/^\s*\|.*\|\s*$/.test(line) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(lines[i + 1])) {
+      const cells = (l) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+      const head = cells(line);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) rows.push(cells(lines[i++]));
+      const tdir = firstStrongDir(plain(head.join(" "))) || firstStrongDir(head.join(" ")) || "rtl";
+      let html = `<div class="table-wrap${top ? " blk" : ""}"><table dir="${tdir}"><thead><tr>${head.map((c) => `<th${dirAttr(c)}>${inline(c)}</th>`).join("")}</tr></thead><tbody>`;
+      for (const r of rows) html += `<tr>${r.map((c) => `<td${dirAttr(c)}>${inline(c)}</td>`).join("")}</tr>`;
+      out.push(html + "</tbody></table></div>");
+      continue;
+    }
+
+    if (/^\s*>/.test(line)) {
+      const buf = [];
+      while (i < lines.length && /^\s*>/.test(lines[i])) buf.push(lines[i++].replace(/^\s*>\s?/, ""));
+      const inner = buf.join("\n");
+      out.push(`<blockquote${blk}${dirAttr(inner)}>${renderMarkdown(inner, false)}</blockquote>`);
+      continue;
+    }
+
+    if (listRe.test(line)) {
+      const items = [];
+      while (i < lines.length) {
+        const l = lines[i];
+        const lm = l.match(listRe);
+        if (lm) {
+          items.push({ indent: lm[1].replace(/\t/g, "    ").length, ordered: /\d/.test(lm[2]), text: lm[3] });
+          i++;
+        } else if (!isBlank(l) && /^\s+/.test(l) && items.length) {
+          items[items.length - 1].text += " " + l.trim();
+          i++;
+        } else if (isBlank(l) && i + 1 < lines.length && listRe.test(lines[i + 1])) {
+          i++;
+        } else break;
+      }
+      out.push(renderList(items, top));
+      continue;
+    }
+
+    const buf = [line];
+    i++;
+    while (i < lines.length && !isBlank(lines[i]) && !startsBlock(lines[i])) buf.push(lines[i++]);
+    const text = buf.join("\n");
+    out.push(`<p${blk}${dirAttr(text)}>${inline(text).replace(/\n/g, "<br>")}</p>`);
+  }
+  return out.join("\n");
+}
+
+function renderList(items, top) {
+  let idx = 0;
+  function build(level, depth) {
+    const first = items[idx];
+    const tag = first.ordered ? "ol" : "ul";
+    const d = firstStrongDir(plain(first.text)) || firstStrongDir(first.text) || "rtl";
+    let html = `<${tag} dir="${d}">`;
+    while (idx < items.length && items[idx].indent >= level) {
+      const it = items[idx];
+      if (it.indent > level) { html = html.replace(/<\/li>$/, "") + build(it.indent, depth + 1) + "</li>"; continue; }
+      idx++;
+      const cls = top && depth === 0 ? "blk" : "";
+      const task = it.text.match(/^\[([ xX])\]\s+(.*)$/);
+      if (task) {
+        const done = task[1] !== " ";
+        html += `<li class="task${done ? " done" : ""} ${cls}"${dirAttr(task[2])}><span class="box">${done ? '<svg width="12" height="12"><use href="#i-check"/></svg>' : ""}</span><span class="t">${inline(task[2])}</span></li>`;
+      } else {
+        html += `<li${cls ? ` class="${cls}"` : ""}${dirAttr(it.text)}>${inline(it.text)}</li>`;
+      }
+    }
+    return html + `</${tag}>`;
+  }
+  let html = "";
+  while (idx < items.length) html += build(items[idx].indent, 0);
+  return html;
+}
+
+/* ================= page ================= */
+Khota.mount("plan");
+const docEl = $("doc"), toolbar = $("toolbar");
+let pendingRange = null;
+let data = null;
+
+function targetsOf(id) {
+  return [...docEl.querySelectorAll(`mark[data-id="${id}"]`),
+          ...[...docEl.querySelectorAll(".blk[data-ann]")].filter((b) => b.dataset.ann.split(" ").includes(String(id)))];
+}
+
+Khota.hooks.describe = (a) => ({ quote: a.quote });
+Khota.hooks.focus = (a) => {
+  const t = targetsOf(a.id);
+  if (!t.length) return;
+  t[0].scrollIntoView({ behavior: "smooth", block: "center" });
+  t.forEach((x) => { x.classList.remove("flash"); void x.offsetWidth; x.classList.add("flash"); });
+};
+Khota.hooks.onRemove = (a) => {
+  docEl.querySelectorAll(`mark[data-id="${a.id}"]`).forEach((m) => m.replaceWith(...m.childNodes));
+  docEl.querySelectorAll(".blk[data-ann]").forEach((b) => {
+    const ids = b.dataset.ann.split(" ").filter((x) => x && +x !== a.id);
+    b.dataset.ann = ids.join(" ");
+    if (!ids.length) b.classList.remove("annotated");
+  });
+  docEl.normalize();
+};
+Khota.hooks.onLang = () => { renderMeta(); buildToc(); };
+
+/* ---------- selecting text ---------- */
+function selectionInDoc() {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
+  const r = sel.getRangeAt(0);
+  if (!docEl.contains(r.commonAncestorContainer) || !sel.toString().trim()) return null;
+  return r;
+}
+document.addEventListener("mouseup", (e) => {
+  if (toolbar.contains(e.target) || $("pop").contains(e.target) || e.target.closest?.(".add-btn")) return;
+  setTimeout(() => {
+    const r = selectionInDoc();
+    if (!r) { toolbar.style.display = "none"; return; }
+    pendingRange = r.cloneRange();
+    $("pop").style.display = "none";
+    Khota.placeNear(toolbar, r.getBoundingClientRect(), "above");
+  }, 0);
+});
+toolbar.addEventListener("mousedown", (e) => e.preventDefault());
+toolbar.addEventListener("click", (e) => {
+  const act = e.target.closest("button")?.dataset.act;
+  if (!act || !pendingRange) return;
+  toolbar.style.display = "none";
+  const range = pendingRange, quote = range.toString();
+  const save = (type, comment) => {
+    const a = Khota.add({ type, quote, comment: comment.trim() });
+    highlight(range, a.id, type);
+    window.getSelection()?.removeAllRanges();
+  };
+  if (act === "delete") return save("delete", "");
+  Khota.openPop({ rect: range.getBoundingClientRect(), quote, onSave: (c) => save("comment", c) });
+});
+
+function highlight(range, id, type) {
+  const root = range.commonAncestorContainer.nodeType === 3 ? range.commonAncestorContainer.parentNode : range.commonAncestorContainer;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) {
+    const n = walker.currentNode;
+    if (range.intersectsNode(n) && n.nodeValue.trim() && !n.parentNode.closest(".add-btn, .code-head")) nodes.push(n);
+  }
+  for (const node of nodes) {
+    let start = 0, end = node.nodeValue.length;
+    if (node === range.startContainer) start = range.startOffset;
+    if (node === range.endContainer) end = range.endOffset;
+    if (start >= end) continue;
+    const r = document.createRange();
+    r.setStart(node, start); r.setEnd(node, end);
+    const mark = document.createElement("mark");
+    mark.dataset.id = id;
+    if (type === "delete") mark.className = "del";
+    try { r.surroundContents(mark); } catch { /* skip */ }
+  }
+}
+
+/* ---------- commenting on a whole block ---------- */
+function decorateBlocks() {
+  docEl.querySelectorAll(".blk").forEach((b) => {
+    const btn = document.createElement("button");
+    btn.className = "add-btn";
+    btn.type = "button";
+    btn.dataset.i18nTitle = "block.add";
+    btn.innerHTML = '<svg><use href="#i-comment"/></svg>';
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const clone = b.cloneNode(true);
+      clone.querySelectorAll(".add-btn, .code-head").forEach((x) => x.remove());
+      const quote = clone.textContent.trim();
+      Khota.openPop({
+        rect: b.getBoundingClientRect(), quote,
+        onSave: (c) => {
+          const a = Khota.add({ type: "comment", quote, comment: c.trim() });
+          b.classList.add("annotated");
+          b.dataset.ann = (b.dataset.ann || "") + ` ${a.id}`;
+        },
+      });
+    };
+    b.appendChild(btn);
+  });
+  docEl.querySelectorAll(".copy").forEach((btn) => {
+    btn.onclick = () => {
+      navigator.clipboard?.writeText(btn.closest(".code").querySelector("code").textContent);
+      btn.textContent = Khota.t("copied");
+      setTimeout(() => (btn.textContent = Khota.t("copy")), 1400);
+    };
+  });
+}
+docEl.addEventListener("click", (e) => {
+  const m = e.target.closest("mark");
+  if (m) Khota.flashNote(+m.dataset.id);
+});
+
+/* ---------- table of contents & meta ---------- */
+let tocObserver = null;
+function buildToc() {
+  const hs = [...docEl.querySelectorAll("h2, h3")];
+  const toc = $("toc");
+  tocObserver?.disconnect();
+  if (hs.length < 2) { toc.innerHTML = ""; return; }
+  toc.innerHTML = `<div class="side-title">${Khota.t("toc")}</div>` +
+    hs.map((h) => `<a href="#${h.id}" class="${h.tagName === "H3" ? "l3" : ""}" dir="auto">${esc(h.textContent)}</a>`).join("");
+  const links = [...toc.querySelectorAll("a")];
+  tocObserver = new IntersectionObserver((entries) => {
+    for (const en of entries) if (en.isIntersecting) {
+      links.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === "#" + en.target.id));
+    }
+  }, { rootMargin: "-90px 0px -70% 0px" });
+  hs.forEach((h) => tocObserver.observe(h));
+}
+function renderMeta() {
+  if (!data) return;
+  const words = data.markdown.split(/\s+/).filter(Boolean).length;
+  const mins = Math.max(1, Math.round(words / 180));
+  const loc = Khota.lang === "ar" ? "ar-EG" : "en-US";
+  $("meta").innerHTML =
+    `<span class="chip status">${Khota.t(Khota.mode === "annotate" ? "meta.file" : "meta.waiting")}</span>` +
+    `<span class="chip">${Khota.t("meta.read", { n: mins.toLocaleString(loc) })}</span>` +
+    `<span class="chip">${new Date().toLocaleTimeString(loc, { hour: "numeric", minute: "2-digit" })}</span>`;
+  const h1 = docEl.querySelector("h1");
+  const name = data.title || (h1 ? h1.textContent : Khota.t("title.plan"));
+  $("title").textContent = name;
+  document.title = name + " — khota";
+}
+
+/* ---------- load ---------- */
+Khota.load().then((d) => {
+  data = d;
+  if (d.mode === "annotate") Khota.mode = "annotate";
+  const ar = isMostlyArabic(d.markdown);
+  docEl.removeAttribute("data-i18n");
+  docEl.setAttribute("dir", ar ? "rtl" : "ltr");
+  docEl.innerHTML = renderMarkdown(d.markdown);
+  decorateBlocks();
+  Khota.setLang(Khota.pickLang(ar));
+}).catch(() => { Khota.setLang(Khota.pickLang(true)); docEl.textContent = Khota.t("loadFail"); });
+</script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خطة — مراجعة كود</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/common.css">
+<style>
+  .layout { --col-start: 250px; --col-main: 1040px; }
+  main { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+
+  /* ================= summary header ================= */
+  .summary-card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 24px; }
+  .summary-card h1 { font-size: 20px; margin: 0 0 10px; font-weight: 700; unicode-bidi: plaintext; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip.add { color: var(--add-ink); background: var(--add-bg); border-color: transparent; font-family: var(--mono); direction: ltr; }
+  .chip.rm { color: var(--rm-ink); background: var(--rm-bg); border-color: transparent; font-family: var(--mono); direction: ltr; }
+  .chip .mono { font-family: var(--mono); direction: ltr; unicode-bidi: isolate; }
+
+  /* ================= file list ================= */
+  .flist a {
+    display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 9px; text-decoration: none;
+    color: var(--ink-2); font-size: 13px; min-width: 0;
+  }
+  .flist a:hover { background: var(--surface); color: var(--ink); }
+  .flist a.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .flist .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--muted); }
+  .dot.added { background: var(--add-ink); } .dot.deleted { background: var(--rm-ink); } .dot.renamed { background: #7c6cf0; } .dot.modified { background: var(--mark-line); }
+  .flist .fname { font-family: var(--mono); font-size: 12px; direction: ltr; unicode-bidi: isolate; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; text-align: start; }
+  .flist .n { font-family: var(--mono); font-size: 11px; color: var(--muted); flex: none; direction: ltr; }
+  .flist .nb { flex: none; }
+
+  /* ================= file card ================= */
+  .file { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); overflow: clip; scroll-margin-top: 84px; }
+  .fhead {
+    position: sticky; top: 59px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+  }
+  .file.collapsed .fhead { border-bottom: 0; }
+  .fold { border: 0; background: none; cursor: pointer; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: var(--muted); flex: none; }
+  .fold:hover { background: var(--surface-2); color: var(--ink); }
+  .fold svg { width: 16px; height: 16px; transition: transform .15s; }
+  .file.collapsed .fold svg { transform: rotate(90deg); }
+  [dir="ltr"] .file.collapsed .fold svg { transform: rotate(-90deg); }
+  .st { font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 99px; flex: none; }
+  .st.added { background: var(--add-bg); color: var(--add-ink); } .st.deleted { background: var(--rm-bg); color: var(--rm-ink); }
+  .st.renamed { background: color-mix(in srgb, #7c6cf0 15%, transparent); color: #7c6cf0; } .st.modified { background: color-mix(in srgb, var(--mark-line) 18%, transparent); color: color-mix(in srgb, var(--mark-line) 70%, var(--ink)); }
+  .fpath { font-family: var(--mono); font-size: 13px; direction: ltr; unicode-bidi: isolate; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: start; }
+  .fpath .d { color: var(--muted); }
+  .fpath .b { font-weight: 600; }
+  .fstat { font-family: var(--mono); font-size: 12px; direction: ltr; flex: none; display: flex; gap: 8px; }
+  .fstat .a { color: var(--add-ink); } .fstat .r { color: var(--rm-ink); }
+  .fbody { overflow-x: auto; }
+  .file.collapsed .fbody { display: none; }
+  .placeholder { padding: 22px; text-align: center; color: var(--muted); font-size: 13.5px; }
+  .placeholder button { border: 1px solid var(--line); background: var(--surface-2); border-radius: 10px; padding: 8px 14px; cursor: pointer; color: var(--ink-2); }
+  .placeholder button:hover { border-color: var(--line-2); color: var(--ink); }
+
+  /* ================= diff table ================= */
+  table.diff { border-collapse: collapse; width: 100%; font-family: var(--mono); font-size: calc(var(--fs) * .76); line-height: 1.7; direction: ltr; }
+  .diff td { padding: 0; vertical-align: top; }
+  .diff .num {
+    width: 1%; min-width: 46px; padding: 0 10px; text-align: right; color: var(--muted); user-select: none; cursor: pointer;
+    font-size: .92em; white-space: nowrap; border-right: 1px solid var(--line);
+  }
+  .diff .num:hover { color: var(--accent); }
+  .diff .code { position: relative; white-space: pre; padding: 0 16px 0 28px; color: var(--code-ink); }
+  .diff .sign { position: absolute; left: 10px; user-select: none; opacity: .7; }
+  .diff tr.add .code { background: var(--add-bg); } .diff tr.add .num { background: var(--add-num); color: var(--add-ink); }
+  .diff tr.del .code { background: var(--rm-bg); } .diff tr.del .num { background: var(--rm-num); color: var(--rm-ink); }
+  .diff tr.add .sign { color: var(--add-ink); } .diff tr.del .sign { color: var(--rm-ink); }
+  .diff tr.hunk td { background: var(--surface-2); color: var(--muted); padding: 4px 14px; font-size: .9em; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .diff tr.hunk:first-child td { border-top: 0; }
+  .diff tr.ln:hover .code { box-shadow: inset 3px 0 0 var(--accent); }
+  .diff tr.sel .code, .diff tr.sel .num { background: var(--sel-bg) !important; }
+  .diff tr.noted .num { box-shadow: inset -3px 0 0 var(--mark-line); }
+  .plus {
+    position: absolute; left: -2px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; border-radius: 6px; border: 0;
+    background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; cursor: pointer; opacity: 0; z-index: 2;
+  }
+  .plus svg { width: 12px; height: 12px; }
+  .diff tr.ln:hover .plus { opacity: 1; }
+  .diff tr.ln:hover .sign { opacity: 0; }
+
+  /* inline comment rows */
+  .diff tr.cmt td { padding: 8px 14px 10px 60px; background: var(--surface-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .cmt-card {
+    font-family: var(--font); font-size: 14px; line-height: 1.7; max-width: 720px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; padding: 10px 14px; display: flex; gap: 10px; align-items: flex-start; box-shadow: var(--shadow-sm);
+  }
+  .cmt-card .av { width: 26px; height: 26px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; font-size: 12px; font-weight: 700; }
+  .cmt-card .body { flex: 1; min-width: 0; }
+  .cmt-card .where { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .cmt-card .txt { white-space: pre-wrap; unicode-bidi: plaintext; text-align: start; color: var(--ink); }
+  .cmt-card .x { border: 0; background: none; color: var(--muted); cursor: pointer; width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; flex: none; }
+  .cmt-card .x:hover { background: var(--danger-2); color: var(--danger); }
+
+  .empty-state { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 60px 24px; text-align: center; }
+  .empty-state .circle { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%; background: var(--accent-2); color: var(--accent); display: grid; place-items: center; }
+  .empty-state .circle svg { width: 30px; height: 30px; }
+  .empty-state h2 { margin: 0 0 4px; font-size: 19px; }
+  .empty-state p { margin: 0; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="side-start flist" id="flist"></nav>
+  <main id="main"><div class="summary-card" data-i18n="loading"></div></main>
+  <aside class="panel" id="panel"></aside>
+</div>
+
+<script src="/common.js"></script>
+<script>
+"use strict";
+const { $ } = Khota;
+Khota.mount("review");
+
+let data = null;
+let files = [];
+let sel = null; // { file, from, to }
+
+/* ================= unified diff parser ================= */
+function parseDiff(text) {
+  const out = [];
+  let f = null, h = null, oldNo = 0, newNo = 0;
+  const strip = (p) => p.replace(/^"|"$/g, "").replace(/^[ab]\//, "");
+  for (const line of text.replace(/\r\n?/g, "\n").split("\n")) {
+    if (line.startsWith("diff --git ")) {
+      const m = line.match(/^diff --git "?a\/(.+?)"? "?b\/(.+?)"?$/);
+      f = { oldPath: m ? m[1] : "", newPath: m ? m[2] : "", status: "modified", binary: false, hunks: [], add: 0, del: 0 };
+      out.push(f); h = null; continue;
+    }
+    if (!f) continue;
+    if (!h) {
+      if (line.startsWith("new file mode")) f.status = "added";
+      else if (line.startsWith("deleted file mode")) f.status = "deleted";
+      else if (line.startsWith("rename from ")) { f.status = "renamed"; f.oldPath = line.slice(12); }
+      else if (line.startsWith("rename to ")) { f.status = "renamed"; f.newPath = line.slice(10); }
+      else if (line.startsWith("Binary files ")) f.binary = true;
+      else if (line.startsWith("--- ")) { const p = line.slice(4); if (p !== "/dev/null") f.oldPath = strip(p); }
+      else if (line.startsWith("+++ ")) { const p = line.slice(4); if (p !== "/dev/null") f.newPath = strip(p); }
+    }
+    const hm = line.match(/^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@(.*)$/);
+    if (hm) {
+      oldNo = +hm[1]; newNo = +hm[2];
+      h = { header: line, ctx: hm[3].trim(), lines: [] };
+      f.hunks.push(h); continue;
+    }
+    if (!h) continue;
+    const c = line[0];
+    if (c === "+") { h.lines.push({ t: "add", o: null, n: newNo++, s: line.slice(1) }); f.add++; }
+    else if (c === "-") { h.lines.push({ t: "del", o: oldNo++, n: null, s: line.slice(1) }); f.del++; }
+    else if (c === " ") { h.lines.push({ t: "ctx", o: oldNo++, n: newNo++, s: line.slice(1) }); }
+    // "\ No newline at end of file" and trailing blanks are ignored
+  }
+  for (const x of out) { x.path = x.status === "deleted" ? x.oldPath : x.newPath; x.rows = x.hunks.flatMap((hh) => hh.lines); }
+  return out;
+}
+
+/* ================= rendering ================= */
+const splitPath = (p) => { const i = p.lastIndexOf("/"); return i < 0 ? ["", p] : [p.slice(0, i + 1), p.slice(i + 1)]; };
+
+function renderSummary() {
+  const adds = files.reduce((s, f) => s + f.add, 0), dels = files.reduce((s, f) => s + f.del, 0);
+  const loc = Khota.lang === "ar" ? "ar-EG" : "en-US";
+  const title = data.repo ? data.repo : Khota.t("title.review");
+  $("title").textContent = title;
+  document.title = title + " — khota";
+  return `<div class="summary-card">
+    <h1>${esc(Khota.t("title.review"))}${data.repo ? ` · <span dir="ltr">${esc(data.repo)}</span>` : ""}</h1>
+    <div class="chips">
+      <span class="chip status">${Khota.t("meta.waiting")}</span>
+      <span class="chip">${Khota.t("meta.base", { base: `<span class="mono">${esc(data.base)}</span>` })}</span>
+      <span class="chip">${Khota.t("meta.files", { n: files.length.toLocaleString(loc) })}</span>
+      <span class="chip add">+${adds}</span><span class="chip rm">−${dels}</span>
+    </div></div>`;
+}
+
+function rowHtml(fi, ri, r) {
+  const sign = r.t === "add" ? "+" : r.t === "del" ? "−" : " ";
+  return `<tr class="ln ${r.t}" data-f="${fi}" data-r="${ri}">
+    <td class="num">${r.o ?? ""}</td><td class="num">${r.n ?? ""}</td>
+    <td class="code"><button class="plus" tabindex="-1"><svg><use href="#i-plus"/></svg></button><span class="sign">${sign}</span>${esc(r.s) || " "}</td></tr>`;
+}
+
+function fileBody(f, fi) {
+  if (f.binary) return `<div class="placeholder">${Khota.t("binary")}</div>`;
+  if (!f.rows.length) return `<div class="placeholder">${Khota.t("noContent")}</div>`;
+  if (f.rows.length > 600 && !f.forceOpen) {
+    return `<div class="placeholder"><button data-open="${fi}">${Khota.t("large", { n: f.rows.length })}</button></div>`;
+  }
+  let html = '<table class="diff">', ri = 0;
+  for (const h of f.hunks) {
+    html += `<tr class="hunk"><td colspan="3">${esc(h.header)}</td></tr>`;
+    for (const r of h.lines) html += rowHtml(fi, ri++, r);
+  }
+  return html + "</table>";
+}
+
+function renderFiles() {
+  const main = $("main");
+  if (!files.length) {
+    main.innerHTML = renderSummary() + `<div class="empty-state"><div class="circle"><svg><use href="#i-check"/></svg></div>
+      <h2>${Khota.t("noChanges")}</h2><p>${Khota.t("noChanges.sub", { base: esc(data.base) })}</p></div>`;
+    $("flist").innerHTML = "";
+    return;
+  }
+  main.innerHTML = renderSummary() + files.map((f, fi) => {
+    const [d, b] = splitPath(f.path);
+    const from = f.status === "renamed" ? `<span class="d">${esc(f.oldPath)} → </span>` : "";
+    return `<section class="file${f.collapsed ? " collapsed" : ""}" id="file-${fi}">
+      <div class="fhead">
+        <button class="fold" data-fold="${fi}" title="${Khota.t(f.collapsed ? "expand" : "collapse")}"><svg><use href="#i-chev"/></svg></button>
+        <span class="st ${f.status}">${Khota.t("st." + f.status)}</span>
+        <span class="fpath" title="${esc(f.path)}">${from}<span class="d">${esc(d)}</span><span class="b">${esc(b)}</span></span>
+        <span class="fstat"><span class="a">+${f.add}</span><span class="r">−${f.del}</span></span>
+      </div>
+      <div class="fbody">${fileBody(f, fi)}</div></section>`;
+  }).join("");
+
+  $("flist").innerHTML = `<div class="side-title">${Khota.t("files")}</div>` + files.map((f, fi) => {
+    const nb = Khota.annotations.filter((a) => a.file === f.path).length;
+    return `<a href="#file-${fi}" data-fi="${fi}" title="${esc(f.path)}"><span class="dot ${f.status}"></span><span class="fname">${esc(splitPath(f.path)[1])}</span>
+      ${nb ? `<span class="badge nb">${nb}</span>` : `<span class="n">+${f.add} −${f.del}</span>`}</a>`;
+  }).join("");
+
+  // Put existing comments back in place after a re-render (e.g. language switch).
+  for (const a of Khota.annotations) placeComment(a);
+  observeFiles();
+}
+
+/* ================= interactions ================= */
+$("main").addEventListener("click", (e) => {
+  const fold = e.target.closest("[data-fold]");
+  if (fold) {
+    const f = files[+fold.dataset.fold];
+    f.collapsed = !f.collapsed;
+    fold.closest(".file").classList.toggle("collapsed", f.collapsed);
+    fold.title = Khota.t(f.collapsed ? "expand" : "collapse");
+    return;
+  }
+  const open = e.target.closest("[data-open]");
+  if (open) {
+    const fi = +open.dataset.open;
+    files[fi].forceOpen = true;
+    const body = $("file-" + fi).querySelector(".fbody");
+    body.innerHTML = fileBody(files[fi], fi);
+    for (const a of Khota.annotations) if (a.fi === fi) placeComment(a);
+    return;
+  }
+  const x = e.target.closest(".cmt-card .x");
+  if (x) { Khota.remove(+x.dataset.id); return; }
+  const cmt = e.target.closest("tr.cmt");
+  if (cmt) { Khota.flashNote(+cmt.dataset.ann); return; }
+
+  const tr = e.target.closest("tr.ln");
+  if (!tr || !(e.target.closest(".num") || e.target.closest(".plus"))) return;
+  const fi = +tr.dataset.f, ri = +tr.dataset.r;
+  if (e.shiftKey && sel && sel.file === fi) {
+    sel = { file: fi, from: Math.min(sel.anchor, ri), to: Math.max(sel.anchor, ri), anchor: sel.anchor };
+  } else {
+    sel = { file: fi, from: ri, to: ri, anchor: ri };
+  }
+  paintSelection();
+  const info = selectionInfo();
+  const lastRow = rowEl(fi, sel.to);
+  if ($("pop").style.display === "block" && Khota._popSave) {
+    Khota.updatePop({ quote: info.code, loc: info.loc, code: true });
+  } else {
+    Khota.openPop({ rect: lastRow.getBoundingClientRect(), quote: info.code, code: true, loc: info.loc, onSave: saveComment });
+  }
+});
+
+const rowEl = (fi, ri) => document.querySelector(`tr.ln[data-f="${fi}"][data-r="${ri}"]`);
+
+function paintSelection() {
+  document.querySelectorAll("tr.sel").forEach((r) => r.classList.remove("sel"));
+  if (!sel) return;
+  for (let i = sel.from; i <= sel.to; i++) rowEl(sel.file, i)?.classList.add("sel");
+}
+Khota.hooks.onPopClose = () => { sel = null; paintSelection(); };
+
+function lineLabel(r) { return r.n ?? r.o; }
+function selectionInfo(s = sel) {
+  const f = files[s.file];
+  const rows = f.rows.slice(s.from, s.to + 1);
+  const a = lineLabel(rows[0]), b = lineLabel(rows[rows.length - 1]);
+  const loc = `${f.path}:${a === b ? a : `${a}-${b}`}`;
+  const code = rows.map((r) => (r.t === "add" ? "+" : r.t === "del" ? "-" : " ") + r.s).join("\n");
+  return { f, rows, a, b, loc, code };
+}
+
+function saveComment(text) {
+  const s = sel; // Khota.add closes the popover, which clears `sel`
+  const info = selectionInfo(s);
+  const side = info.rows.every((r) => r.t === "del") ? "old" : "new";
+  const a = Khota.add({
+    type: "comment", file: info.f.path, fi: s.file, from: s.from, to: s.to,
+    startLine: info.a, endLine: info.b, side, quote: info.code, comment: text.trim(),
+  });
+  sel = null;
+  paintSelection();
+  placeComment(a);
+  refreshFileBadges();
+}
+
+function placeComment(a) {
+  const last = rowEl(a.fi, a.to);
+  if (!last) return;
+  for (let i = a.from; i <= a.to; i++) rowEl(a.fi, i)?.classList.add("noted");
+  const where = a.startLine === a.endLine ? Khota.t("line", { a: a.startLine }) : Khota.t("lines", { a: a.startLine, b: a.endLine });
+  const tr = document.createElement("tr");
+  tr.className = "cmt";
+  tr.dataset.ann = a.id;
+  tr.innerHTML = `<td colspan="3"><div class="cmt-card" dir="${Khota.lang === "ar" ? "rtl" : "ltr"}"><div class="av">خ</div>
+    <div class="body"><div class="where">${esc(where)}</div><div class="txt"></div></div>
+    <button class="x" data-id="${a.id}" title="${Khota.t("remove")}"><svg width="14" height="14"><use href="#i-x"/></svg></button></div></td>`;
+  tr.querySelector(".txt").textContent = a.comment;
+  // After the last selected row, and after any comments already attached there.
+  let anchor = last;
+  while (anchor.nextElementSibling?.classList.contains("cmt")) anchor = anchor.nextElementSibling;
+  anchor.after(tr);
+}
+
+Khota.hooks.describe = (a) => ({ quote: a.quote, code: true, loc: `${a.file}:${a.startLine === a.endLine ? a.startLine : `${a.startLine}-${a.endLine}`}` });
+Khota.hooks.onRemove = (a) => {
+  document.querySelector(`tr.cmt[data-ann="${a.id}"]`)?.remove();
+  for (let i = a.from; i <= a.to; i++) {
+    const still = Khota.annotations.some((o) => o.fi === a.fi && i >= o.from && i <= o.to);
+    if (!still) rowEl(a.fi, i)?.classList.remove("noted");
+  }
+  refreshFileBadges();
+};
+Khota.hooks.focus = (a) => {
+  const f = files[a.fi];
+  if (f.collapsed) { f.collapsed = false; $("file-" + a.fi).classList.remove("collapsed"); }
+  const row = rowEl(a.fi, a.from) || $("file-" + a.fi);
+  row.scrollIntoView({ behavior: "smooth", block: "center" });
+  const card = document.querySelector(`tr.cmt[data-ann="${a.id}"] .cmt-card`);
+  if (card) { card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash"); }
+};
+Khota.hooks.onLang = () => { if (data) renderFiles(); };
+
+function refreshFileBadges() {
+  document.querySelectorAll("#flist a[data-fi]").forEach((el) => {
+    const f = files[+el.dataset.fi];
+    const nb = Khota.annotations.filter((a) => a.file === f.path).length;
+    el.querySelector(".nb, .n")?.remove();
+    el.insertAdjacentHTML("beforeend", nb ? `<span class="badge nb">${nb}</span>` : `<span class="n">+${f.add} −${f.del}</span>`);
+  });
+}
+
+let fileObserver = null;
+function observeFiles() {
+  fileObserver?.disconnect();
+  const links = [...document.querySelectorAll("#flist a")];
+  fileObserver = new IntersectionObserver((entries) => {
+    for (const en of entries) if (en.isIntersecting) {
+      const id = en.target.id;
+      links.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === "#" + id));
+    }
+  }, { rootMargin: "-90px 0px -75% 0px" });
+  document.querySelectorAll(".file").forEach((s) => fileObserver.observe(s));
+}
+
+/* ================= load ================= */
+Khota.load().then((d) => {
+  data = d;
+  files = parseDiff(d.diff || "");
+  Khota.setLang(Khota.pickLang(true));
+}).catch(() => { Khota.setLang(Khota.pickLang(true)); $("main").innerHTML = `<div class="empty-state"><p>${Khota.t("loadFail")}</p></div>`; });
+</script>
+</body>
+</html>

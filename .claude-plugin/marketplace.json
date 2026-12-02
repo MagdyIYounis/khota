@@ -1,0 +1,15 @@
+{
+  "name": "khota",
+  "owner": { "name": "Magdy Mazroa" },
+  "metadata": {
+    "description": "khota (خطة) — plan & code review for Claude Code in Arabic (RTL) or English"
+  },
+  "plugins": [
+    {
+      "name": "khota",
+      "source": "./khota",
+      "description": "Review Claude's plans and your code changes in a clean browser page — Arabic (RTL) or English. مراجعة الخطط والكود بالعربي أو الإنجليزي.",
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "description": "khota: يفتح الخطة في واجهة مراجعة عربية (RTL) عند ExitPlanMode، ويطلب من Claude يكتب الخطة بالعربي عند EnterPlanMode.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "EnterPlanMode",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/bin/khota.mjs\" context",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "ExitPlanMode",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/bin/khota.mjs\" hook",
+            "timeout": 345600
+          }
+        ]
+      }
+    ]
+  }
+}
