@@ -2,6 +2,7 @@
 
 import { claudeProvider } from "./claude.mjs";
 import { geminiProvider } from "./gemini.mjs";
+import { antigravityProvider } from "./antigravity.mjs";
 import { CODES, ProviderError } from "./base.mjs";
 
 export { CODES, ProviderError } from "./base.mjs";
@@ -9,6 +10,7 @@ export { CODES, ProviderError } from "./base.mjs";
 const REGISTRY = {
   claude: claudeProvider,
   gemini: geminiProvider,
+  antigravity: antigravityProvider,
 };
 
 export function listProviders() {

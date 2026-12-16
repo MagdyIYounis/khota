@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import { getProvider, listProviders, CODES, ProviderError } from "../lib/providers/index.mjs";
 import { buildPrompt } from "../lib/providers/base.mjs";
 
-test("registry lists claude and gemini", () => {
-  assert.deepEqual(listProviders().sort(), ["claude", "gemini"]);
+test("registry lists claude, gemini and antigravity", () => {
+  assert.deepEqual(listProviders().sort(), ["antigravity", "claude", "gemini"]);
 });
 
 test("unknown provider throws rather than falling back", () => {

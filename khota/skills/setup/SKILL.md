@@ -14,8 +14,9 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/khota.mjs" doctor
 (If `CLAUDE_PLUGIN_ROOT` is unset, find `khota.mjs` under `~/.claude/plugins`.)
 
 ## 2. Ask (only what they care about; keep defaults otherwise)
-- **Provider** — `claude` (default, no setup) or `gemini` (needs the Gemini CLI installed and authenticated). If they pick gemini, re-run doctor and confirm it's found; if not, tell them to install the Gemini CLI first, and don't force it.
-  - **Auth:** the Gemini CLI can authenticate two ways. The free OAuth "Code Assist for individuals" login is being retired by Google (it may reject sign-in and point to Antigravity). The reliable alternative is a **Gemini API key** from Google AI Studio (https://aistudio.google.com/apikey): set `GEMINI_API_KEY` in the environment Claude Code runs in (e.g. the `env` block of `~/.claude/settings.json`). khota forwards `GEMINI_API_KEY` (and `GOOGLE_API_KEY`, Vertex vars) to the CLI; it never puts them in the document content.
+- **Provider** — `claude` (default, no setup), `gemini` (Gemini CLI), or `antigravity` (Google's `agy` CLI). For a CLI provider, re-run doctor and confirm it's found; if not, tell them to install it first, and don't force it.
+  - **Gemini auth:** the free OAuth "Code Assist for individuals" login is being retired by Google (it may reject sign-in and point to Antigravity). The reliable alternative is a **Gemini API key** from Google AI Studio (https://aistudio.google.com/apikey): set `GEMINI_API_KEY` in Claude Code's environment (e.g. the `env` block of `~/.claude/settings.json`). khota forwards `GEMINI_API_KEY` (and `GOOGLE_API_KEY`, Vertex vars) to the CLI; it never puts them in the document content.
+  - **Antigravity (`agy`):** uses its own `agy login` session. khota runs it sandboxed, in headless print mode, without auto-approving tools — it only returns text, never edits code. Optional model via `antigravity.model` (see `agy models`); leave empty to use agy's default.
 - **Gemini model** — e.g. `gemini-2.5-flash` (only if provider is gemini).
 - **Language** — `auto` (match the user), `ar`, or `en`.
 - **Style** — `simplified` (default), `technical`, or `concise`.

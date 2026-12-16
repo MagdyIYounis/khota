@@ -17,7 +17,7 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/khota.mjs" config get provider
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/bin/khota.mjs" config set <key> <value>
 ```
-Keys: `provider` (claude|gemini), `language` (auto|ar|en), `style` (simplified|technical|concise), `formats` (comma list of md,html,pdf), `autoGenerate` (true|false), `validate` (true|false), `fallback` (none|claude|gemini), `gemini.model`, `gemini.timeoutMs`, `gemini.retries`, `pdf.renderer` (auto|path).
+Keys: `provider` (claude|gemini|antigravity), `language` (auto|ar|en), `style` (simplified|technical|concise), `formats` (comma list of md,html,pdf), `autoGenerate` (true|false), `validate` (true|false), `fallback` (none|claude|gemini|antigravity), `gemini.model`, `gemini.timeoutMs`, `gemini.retries`, `antigravity.command`, `antigravity.model`, `antigravity.timeoutMs`, `pdf.renderer` (auto|path).
 
 Values are validated and coerced; an unknown enum value falls back to the default rather than breaking. Config lives at `~/.khota/config.json`; `KHOTA_DOCS_*` env vars override it for a session.
 

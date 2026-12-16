@@ -15,22 +15,23 @@ export const CONFIG_PATH = path.join(CONFIG_DIR, "config.json");
 export const DOCS_DIR = path.join(CONFIG_DIR, "docs");
 
 export const DEFAULTS = Object.freeze({
-  provider: "claude",          // claude | gemini
+  provider: "claude",          // claude | gemini | antigravity
   language: "auto",            // auto | ar | en
   style: "simplified",         // simplified | technical | concise
   formats: ["md", "html"],     // any of: md, html, pdf
   autoGenerate: false,         // run docs automatically after plan/review approval
   validate: true,              // Claude validates generated content against the original
-  fallback: "none",            // none | claude | gemini  (never silent; "none" = fail loudly)
+  fallback: "none",            // none | <provider>  (never silent; "none" = fail loudly)
   gemini: { command: "gemini", model: "gemini-2.5-flash", timeoutMs: 120000, retries: 1 },
+  antigravity: { command: "agy", model: "", timeoutMs: 180000, retries: 0 },
   pdf: { renderer: "auto" },   // auto | <absolute path to a renderer binary>
 });
 
-export const PROVIDERS = ["claude", "gemini"];
+export const PROVIDERS = ["claude", "gemini", "antigravity"];
 export const LANGUAGES = ["auto", "ar", "en"];
 export const STYLES = ["simplified", "technical", "concise"];
 export const FORMATS = ["md", "html", "pdf"];
-export const FALLBACKS = ["none", "claude", "gemini"];
+export const FALLBACKS = ["none", "claude", "gemini", "antigravity"];
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
@@ -76,6 +77,10 @@ export function normalize(cfg) {
   c.gemini.retries = Math.max(0, Math.min(5, Number(c.gemini.retries) ?? DEFAULTS.gemini.retries));
   c.gemini.command = String(c.gemini.command || DEFAULTS.gemini.command);
   c.gemini.model = String(c.gemini.model || DEFAULTS.gemini.model);
+  c.antigravity.timeoutMs = Math.max(1000, Number(c.antigravity.timeoutMs) || DEFAULTS.antigravity.timeoutMs);
+  c.antigravity.retries = Math.max(0, Math.min(5, Number(c.antigravity.retries) ?? DEFAULTS.antigravity.retries));
+  c.antigravity.command = String(c.antigravity.command || DEFAULTS.antigravity.command);
+  c.antigravity.model = String(c.antigravity.model ?? DEFAULTS.antigravity.model); // may be empty => use agy default
   return c;
 }
 
@@ -106,6 +111,8 @@ export function applyEnv(cfg, env = process.env) {
   set(env.KHOTA_DOCS_FALLBACK, (v) => (c.fallback = String(v).toLowerCase()));
   set(env.KHOTA_DOCS_MODEL, (v) => (c.gemini.model = String(v)));
   set(env.KHOTA_DOCS_GEMINI_CMD, (v) => (c.gemini.command = String(v)));
+  set(env.KHOTA_DOCS_AGY_CMD, (v) => (c.antigravity.command = String(v)));
+  set(env.KHOTA_DOCS_AGY_MODEL, (v) => (c.antigravity.model = String(v)));
   set(env.KHOTA_DOCS_TIMEOUT, (v) => (c.gemini.timeoutMs = Number(v)));
   set(env.KHOTA_DOCS_PDF_RENDERER, (v) => (c.pdf.renderer = String(v)));
   return c;

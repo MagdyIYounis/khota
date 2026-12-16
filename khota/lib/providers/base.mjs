@@ -22,9 +22,11 @@ export class ProviderError extends Error {
   }
 }
 
-// The one instruction both providers share. It pins the separation of concerns:
+// The one instruction every provider shares. It pins the separation of concerns:
 // the provider only simplifies/organizes/visualizes and must preserve every rule.
-export function buildPrompt({ style = "simplified", language = "auto" } = {}) {
+// `delivery` controls the last line: "stdin" (content piped) or "inline" (content
+// appended to the prompt by the caller).
+export function buildPrompt({ style = "simplified", language = "auto", delivery = "stdin" } = {}) {
   const lang =
     language === "ar"
       ? "Write the documentation in Arabic. Keep code, file paths, commands and identifiers in English inside backticks."
@@ -53,7 +55,7 @@ export function buildPrompt({ style = "simplified", language = "auto" } = {}) {
     styleLine,
     lang,
     "",
-    "The technical content follows on standard input.",
+    delivery === "inline" ? "Rewrite the technical content given below." : "The technical content follows on standard input.",
   ].join("\n");
 }
 

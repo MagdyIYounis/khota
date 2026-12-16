@@ -22,6 +22,11 @@ simplifies, organizes and formats.
     CLI's own OAuth creds (under `$HOME`) or a `GEMINI_API_KEY` — khota forwards
     an allowlist of auth vars (`GEMINI_API_KEY`, `GOOGLE_API_KEY`, Vertex vars)
     to the CLI and nothing else.
+  - **Antigravity (`agy`)**: Google's agentic CLI, driven in sandboxed headless
+    print mode (`--sandbox`, no `--dangerously-skip-permissions`, isolated cwd) so
+    it only returns text and never edits code. Uses its own `agy login` session.
+    Shared subprocess machinery (`lib/providers/subprocess.mjs`) backs both CLI
+    providers.
 - **New skills / commands** — `/khota:docs`, `/khota:setup`, `/khota:settings`,
   `/khota:doctor` (added as skills, consistent with `/khota:review`).
 - **Persistent configuration** at `~/.khota/config.json`, overridable per session

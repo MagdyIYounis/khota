@@ -80,7 +80,7 @@ Set these as environment variables (for example in the `env` block of `~/.claude
 
 khota can turn a finished plan or technical analysis into **simplified, well-organized documentation** — Markdown, self-contained HTML, and PDF, in English or Arabic (RTL). Claude keeps doing the analysis, requirements and architecture, and **validates** the result against the original so no business rule is lost; the configured **provider** only simplifies and formats.
 
-- **Providers** — **Claude native** (default, no setup) or the local **Gemini CLI** (headless, uses your existing CLI sign-in — no extra API key). Gemini never makes technical decisions and never edits source.
+- **Providers** — **Claude native** (default, no setup), the local **Gemini CLI**, or **Antigravity** (`agy`). The CLI providers run headless and sandboxed, use your existing CLI sign-in, and never make technical decisions or edit source.
 - **Commands** — `/khota:setup` (configure), `/khota:settings` (view/change), `/khota:docs` (generate), `/khota:doctor` (diagnose).
 - **Safe by design** — secrets are redacted before anything is sent to a provider, originals are never overwritten, generated HTML runs no scripts, it never silently falls back to another provider, and every document says which provider made it.
 - **Formats** — PDF uses a local headless Chrome/Chromium (or wkhtmltopdf); if none is installed, HTML is produced instead.
@@ -173,7 +173,7 @@ khota (خطة) هو plugin لـ [Claude Code](https://claude.com/claude-code) ف
 
 khota يقدر يحوّل الخطة أو التحليل التقني لـ **توثيق مبسّط ومنظّم** — Markdown و HTML و PDF، بالعربي أو الإنجليزي. Claude هو اللي بيعمل التحليل والمتطلبات والـ architecture، وكمان **بيراجع** الناتج على الأصل عشان ميضيعش أي قاعدة شغل؛ والـ **مزوّد** المختار بس بيبسّط وينسّق.
 
-- **المزوّدين** — **Claude** (الافتراضي، من غير أي إعداد) أو **Gemini CLI** المحلي (headless، بيستخدم تسجيل دخولك الموجود — من غير مفتاح API زيادة). Gemini عمره ما بياخد قرارات تقنية ولا بيعدّل الكود.
+- **المزوّدين** — **Claude** (الافتراضي، من غير أي إعداد)، أو **Gemini CLI** المحلي، أو **Antigravity** (`agy`). الـ CLI providers بيشتغلوا headless وفي sandbox، بيستخدموا تسجيل دخولك الموجود، وعمرهم ما بياخدوا قرارات تقنية ولا بيعدّلوا الكود.
 - **الأوامر** — `/khota:setup` للإعداد، و `/khota:settings` للعرض والتعديل، و `/khota:docs` للإنشاء، و `/khota:doctor` للفحص.
 - **آمن من التصميم** — الأسرار بتتشال قبل ما أي حاجة تتبعت للمزوّد، والملف الأصلي عمره ما بيتكتب فوقه، والـ HTML المتولّد مبيشغّلش أي scripts، ومفيش تحويل صامت لمزوّد تاني، وكل مستند بيقول مين اللي عمله.
 - **الصيغ** — الـ PDF بيستخدم Chrome/Chromium محلي (أو wkhtmltopdf)؛ لو مفيش، بيطلّع HTML بدلها.
