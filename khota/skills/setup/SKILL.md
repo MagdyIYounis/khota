@@ -1,0 +1,37 @@
+---
+name: setup
+description: khota first-time setup — configure the documentation engine (provider, Gemini model, language, writing style, output formats, automatic generation, validation, timeouts, fallback). Use when the user runs /khota:setup, asks to set up or configure khota docs, or when doctor shows the engine isn't ready.
+---
+
+# khota — setup
+
+Walk the user through configuring the documentation engine, then persist their choices. Claude stays the default so nothing breaks for existing installs; Gemini is opt-in.
+
+## 1. Show the environment
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/bin/khota.mjs" doctor
+```
+(If `CLAUDE_PLUGIN_ROOT` is unset, find `khota.mjs` under `~/.claude/plugins`.)
+
+## 2. Ask (only what they care about; keep defaults otherwise)
+- **Provider** — `claude` (default, no setup) or `gemini` (needs the Gemini CLI installed and signed in). If they pick gemini, re-run doctor and confirm it's found; if not, tell them to install/sign in to the Gemini CLI first, and don't force it.
+- **Gemini model** — e.g. `gemini-2.5-flash` (only if provider is gemini).
+- **Language** — `auto` (match the user), `ar`, or `en`.
+- **Style** — `simplified` (default), `technical`, or `concise`.
+- **Formats** — any of `md`, `html`, `pdf` (PDF needs a local Chrome/Chromium or wkhtmltopdf; doctor reports this).
+- **Automatic generation** — `true` to generate docs automatically after plan/code-review approval; default `false`.
+- **Validation** — keep `true` (Claude checks generated docs against the original).
+- **Fallback** — `none` (default; fail loudly) or an explicit provider; never silent.
+
+## 3. Persist each choice
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/bin/khota.mjs" config set provider gemini
+node "${CLAUDE_PLUGIN_ROOT}/bin/khota.mjs" config set gemini.model gemini-2.5-flash
+node "${CLAUDE_PLUGIN_ROOT}/bin/khota.mjs" config set language auto
+node "${CLAUDE_PLUGIN_ROOT}/bin/khota.mjs" config set formats md,html,pdf
+node "${CLAUDE_PLUGIN_ROOT}/bin/khota.mjs" config set autoGenerate true
+```
+Config is stored at `~/.khota/config.json`. Environment variables (`KHOTA_DOCS_*`) override it per session.
+
+## 4. Confirm
+Run `doctor` once more and summarize the final settings. If provider is gemini, remind the user that generation uses their already-authenticated Gemini CLI and sends only sanitized content.

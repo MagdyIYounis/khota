@@ -1,0 +1,23 @@
+---
+name: doctor
+description: khota diagnostics — check the documentation engine's environment (Node, config, provider, Gemini CLI install/auth, PDF renderer). Use when the user runs /khota:doctor, asks whether khota docs is set up correctly, or when a docs command fails and you need to find out why.
+---
+
+# khota — doctor
+
+Report the documentation engine's environment so problems are obvious before generating anything.
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/bin/khota.mjs" doctor          # human-readable
+node "${CLAUDE_PLUGIN_ROOT}/bin/khota.mjs" doctor --json    # machine-readable
+```
+(If `CLAUDE_PLUGIN_ROOT` is unset, find `khota.mjs` under `~/.claude/plugins`.)
+
+It checks: Node version, config file path, output dir, the resolved settings, whether the **Gemini CLI** is installed (and the command it resolves to), and which **PDF renderer** is available (Chrome/Chromium/Edge/Brave or wkhtmltopdf).
+
+Interpreting it:
+- The only **hard failure** (exit 1) is provider = `gemini` while the Gemini CLI isn't found. Fix: install/sign in to the Gemini CLI, or `config set provider claude`.
+- **No PDF renderer** is not a failure — PDF is skipped and HTML is produced instead. To enable PDF, install Google Chrome/Chromium or wkhtmltopdf.
+- Gemini authentication can't be proven without a live call; if generation later returns an `auth` error, the user needs to sign in to their Gemini CLI.
+
+Summarize the result for the user and suggest the exact fix for anything marked ✗.

@@ -76,6 +76,43 @@ Set these as environment variables (for example in the `env` block of `~/.claude
 - `/khota:review` runs `git diff` (plus untracked files), serves the review page the same way, and returns your notes to Claude.
 - The page loads the IBM Plex Sans Arabic font from Google Fonts; without internet it falls back to your system fonts.
 
+### Documentation engine
+
+khota can turn a finished plan or technical analysis into **simplified, well-organized documentation** — Markdown, self-contained HTML, and PDF, in English or Arabic (RTL). Claude keeps doing the analysis, requirements and architecture, and **validates** the result against the original so no business rule is lost; the configured **provider** only simplifies and formats.
+
+- **Providers** — **Claude native** (default, no setup) or the local **Gemini CLI** (headless, uses your existing CLI sign-in — no extra API key). Gemini never makes technical decisions and never edits source.
+- **Commands** — `/khota:setup` (configure), `/khota:settings` (view/change), `/khota:docs` (generate), `/khota:doctor` (diagnose).
+- **Safe by design** — secrets are redacted before anything is sent to a provider, originals are never overwritten, generated HTML runs no scripts, it never silently falls back to another provider, and every document says which provider made it.
+- **Formats** — PDF uses a local headless Chrome/Chromium (or wkhtmltopdf); if none is installed, HTML is produced instead.
+
+Quick start:
+
+```
+/khota:setup      # pick provider, language, formats
+/khota:doctor     # check Gemini CLI + PDF renderer
+/khota:docs       # document the current plan/analysis
+```
+
+Settings live in `~/.khota/config.json` (and `KHOTA_DOCS_*` environment variables):
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `KHOTA_DOCS_PROVIDER` | `claude` | `claude` or `gemini` |
+| `KHOTA_DOCS_MODEL` | `gemini-2.5-flash` | Gemini model |
+| `KHOTA_DOCS_LANG` | `auto` | `auto`, `ar`, or `en` |
+| `KHOTA_DOCS_FORMATS` | `md,html` | any of `md`, `html`, `pdf` |
+| `KHOTA_DOCS_AUTO` | `false` | generate docs automatically after approval |
+| `KHOTA_DOCS_VALIDATE` | `true` | Claude validates against the original |
+| `KHOTA_DOCS_FALLBACK` | `none` | explicit fallback provider; never silent |
+
+Defaults keep Claude as the provider and auto-generation off, so existing installs are unaffected.
+
+Running the tests (no dependencies, Node 18+):
+
+```
+node --test khota/tests
+```
+
 ---
 
 <div dir="rtl" align="right">
@@ -131,6 +168,23 @@ khota (خطة) هو plugin لـ [Claude Code](https://claude.com/claude-code) ف
 | `KHOTA_LANG` | `auto` | لغة الخطة: `auto` (نفس اللغة اللي بتكلم بيها Claude)، أو `ar`، أو `en` |
 | `KHOTA_PORT` | `19432` | البورت بتاع صفحة المراجعة. لو مشغول بياخد بورت تاني |
 | `KHOTA_NO_OPEN` | — | خليه `1` عشان المتصفح ميفتحش لوحده، والرابط بيتطبع بدل كده |
+
+### محرك التوثيق
+
+khota يقدر يحوّل الخطة أو التحليل التقني لـ **توثيق مبسّط ومنظّم** — Markdown و HTML و PDF، بالعربي أو الإنجليزي. Claude هو اللي بيعمل التحليل والمتطلبات والـ architecture، وكمان **بيراجع** الناتج على الأصل عشان ميضيعش أي قاعدة شغل؛ والـ **مزوّد** المختار بس بيبسّط وينسّق.
+
+- **المزوّدين** — **Claude** (الافتراضي، من غير أي إعداد) أو **Gemini CLI** المحلي (headless، بيستخدم تسجيل دخولك الموجود — من غير مفتاح API زيادة). Gemini عمره ما بياخد قرارات تقنية ولا بيعدّل الكود.
+- **الأوامر** — `/khota:setup` للإعداد، و `/khota:settings` للعرض والتعديل، و `/khota:docs` للإنشاء، و `/khota:doctor` للفحص.
+- **آمن من التصميم** — الأسرار بتتشال قبل ما أي حاجة تتبعت للمزوّد، والملف الأصلي عمره ما بيتكتب فوقه، والـ HTML المتولّد مبيشغّلش أي scripts، ومفيش تحويل صامت لمزوّد تاني، وكل مستند بيقول مين اللي عمله.
+- **الصيغ** — الـ PDF بيستخدم Chrome/Chromium محلي (أو wkhtmltopdf)؛ لو مفيش، بيطلّع HTML بدلها.
+
+الإعدادات في `~/.khota/config.json` (ومتغيّرات البيئة `KHOTA_DOCS_*`). القيم الافتراضية بتخلّي Claude هو المزوّد والتوليد التلقائي مقفول، فالتثبيتات الحالية مش هتتأثر.
+
+لتشغيل الاختبارات (من غير أي مكتبات، Node 18+):
+
+```
+node --test khota/tests
+```
 
 </div>
 

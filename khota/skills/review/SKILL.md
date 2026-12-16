@@ -29,3 +29,13 @@ The output is the user's feedback, in the language they chose on the page (Arabi
 - **Approve, no notes** — the changes are accepted; just confirm.
 
 Reply to the user in the same language as the feedback.
+
+## Documentation (optional)
+
+After changes are **approved**, the documentation engine can produce a simplified write-up of what changed (Markdown / HTML / PDF, Arabic or English). This is **off by default**. Act on it only when `autoGenerate` is on or the user asks:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/bin/khota.mjs" config get autoGenerate
+```
+
+When enabled or requested, follow the **`docs` skill** (save original → sanitize → provider simplifies → you validate against the original → render formats → report paths). Never generate docs automatically when `autoGenerate` is `false`.

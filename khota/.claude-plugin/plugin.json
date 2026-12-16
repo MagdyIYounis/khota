@@ -1,7 +1,7 @@
 {
   "name": "khota",
-  "description": "خطة (khota) — مراجعة الخطط والكود بواجهة تدعم العربي (RTL) والإنجليزي. Plan & code review in Arabic or English.",
-  "version": "1.1.0",
+  "description": "خطة (khota) — مراجعة الخطط والكود، ومحرك توثيق متعدد المزوّدين (Claude/Gemini). Plan & code review plus a multi-provider documentation engine, in Arabic (RTL) or English.",
+  "version": "1.2.0",
   "author": {
     "name": "Magdy Mazroa"
   },
@@ -9,6 +9,9 @@
     "planning",
     "review",
     "code-review",
+    "documentation",
+    "gemini",
+    "pdf",
     "arabic",
     "rtl",
     "ExitPlanMode"

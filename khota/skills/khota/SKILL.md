@@ -34,6 +34,16 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/khota.mjs" annotate "<absolute-path-to-file.md>"
 - The output is the user's notes; apply them to the file.
 - If `CLAUDE_PLUGIN_ROOT` is not set, find `khota.mjs` under `~/.claude/plugins`.
 
+## Documentation (optional)
+
+After a plan is **approved**, the documentation engine can turn it into simplified docs (Markdown / HTML / PDF, Arabic or English). This is **off by default**. Only act on it when the user's config has `autoGenerate` on, or when the user asks:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/bin/khota.mjs" config get autoGenerate
+```
+
+If it's `true` (or the user asks to document the plan), follow the **`docs` skill**: it saves the original, sanitizes it, has the configured provider simplify it, you validate the result against the original, then it renders the final formats and reports the paths. Never generate docs automatically when `autoGenerate` is `false`.
+
 ## Settings (environment variables)
 
 - `KHOTA_LANG=auto|ar|en` — language Claude writes plans in (default `auto`: the user's language).
