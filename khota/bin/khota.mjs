@@ -13,10 +13,13 @@
 //   KHOTA_LANG=auto|ar|en  language Claude writes plans in (default auto: the language the user writes in)
 
 import http from "node:http";
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, statSync, realpathSync } from "node:fs";
 import { spawn, execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import * as CFG from "../lib/config.mjs";
+import * as ENGINE from "../lib/engine.mjs";
+import { runDoctor, formatDoctor } from "../lib/doctor.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const UI_DIR = path.join(HERE, "..", "ui");
@@ -380,12 +383,124 @@ async function reviewMode(ref) {
   process.exit(0);
 }
 
-const [mode, arg] = process.argv.slice(2);
-if (mode === "hook") hookMode();
-else if (mode === "context") contextMode();
-else if (mode === "annotate") annotateMode(arg);
-else if (mode === "review") reviewMode(arg);
-else {
-  process.stderr.write("usage: khota.mjs hook | context | annotate <file.md> | review [ref]\n");
+/* ================= docs engine modes ================= */
+// Tiny flag parser: --key value, or --flag (boolean). Non-flags go in _.
+function parseFlags(argv) {
+  const f = { _: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith("--")) {
+      const key = a.slice(2);
+      const next = argv[i + 1];
+      if (next === undefined || next.startsWith("--")) f[key] = true;
+      else { f[key] = next; i++; }
+    } else f._.push(a);
+  }
+  return f;
+}
+
+const printJson = (obj) => process.stdout.write(JSON.stringify(obj, null, 2) + "\n");
+
+async function doctorMode(args) {
+  const f = parseFlags(args);
+  const res = await runDoctor();
+  if (f.json) printJson(res);
+  else process.stdout.write(formatDoctor(res));
+  process.exit(res.ok ? 0 : 1);
+}
+
+function configMode(args) {
+  const [sub, key, ...rest] = args;
+  if (!sub || sub === "list") { printJson(CFG.resolve()); return process.exit(0); }
+  if (sub === "get") {
+    if (!key) { process.stderr.write("usage: khota.mjs config get <key>\n"); return process.exit(2); }
+    const v = CFG.getKey(CFG.resolve(), key);
+    process.stdout.write((v && typeof v === "object" ? JSON.stringify(v) : String(v)) + "\n");
+    return process.exit(0);
+  }
+  if (sub === "set") {
+    if (!key || rest.length === 0) { process.stderr.write("usage: khota.mjs config set <key> <value>\n"); return process.exit(2); }
+    const next = CFG.setKey(CFG.loadFile(), key, rest.join(" "));
+    const saved = CFG.save(next);
+    printJson({ set: key, value: CFG.getKey(saved, key), file: CFG.CONFIG_PATH });
+    return process.exit(0);
+  }
+  process.stderr.write("usage: khota.mjs config get|set|list [key] [value]\n");
   process.exit(2);
 }
+
+// Build a config view with per-run --formats/--lang/--provider overrides.
+function cfgWith(f) {
+  const cfg = CFG.resolve();
+  if (f.formats) cfg.formats = String(f.formats).split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  if (f.lang) cfg.language = String(f.lang).toLowerCase();
+  if (f.provider) cfg.provider = String(f.provider).toLowerCase();
+  return CFG.normalize(cfg);
+}
+
+async function docsMode(args) {
+  const [sub, ...rest] = args;
+  const f = parseFlags(rest);
+  try {
+    if (sub === "prepare") {
+      const cfg = cfgWith(f);
+      printJson(ENGINE.prepare({ inputPath: f.input, name: f.name, cfg }));
+      return process.exit(0);
+    }
+    if (sub === "generate") {
+      const cfg = cfgWith(f);
+      const r = await ENGINE.generate({ inputPath: f.input, name: f.name, cfg });
+      if (r.fallback) {
+        printJson({ ok: false, fallback: true, from: r.from, to: r.to, reason: r.reason, message: r.error?.message });
+        return process.exit(3); // explicit, announced fallback — caller decides
+      }
+      printJson({ ok: true, provider: r.provider, out: r.outPath, name: r.name });
+      return process.exit(0);
+    }
+    if (sub === "render") {
+      const cfg = cfgWith(f);
+      const r = await ENGINE.render({
+        simplifiedPath: f.simplified, simplifiedText: typeof f.text === "string" ? f.text : undefined,
+        originalPath: f.original, name: f.name, provider: f.provider || cfg.provider, cfg,
+      });
+      printJson({ ok: true, ...r });
+      return process.exit(0);
+    }
+    process.stderr.write("usage: khota.mjs docs prepare|generate|render [flags]\n");
+    process.exit(2);
+  } catch (e) {
+    printJson({ ok: false, error: { code: e.code || "error", message: e.message } });
+    process.exit(1);
+  }
+}
+
+/* ================= dispatch ================= */
+export async function main(argv = process.argv.slice(2)) {
+  const [mode, ...rest] = argv;
+  const arg = rest[0];
+  if (mode === "hook") return hookMode();
+  if (mode === "context") return contextMode();
+  if (mode === "annotate") return annotateMode(arg);
+  if (mode === "review") return reviewMode(arg);
+  if (mode === "doctor") return doctorMode(rest);
+  if (mode === "config") return configMode(rest);
+  if (mode === "docs") return docsMode(rest);
+  process.stderr.write(
+    "usage: khota.mjs hook | context | annotate <file.md> | review [ref] | doctor | config <get|set|list> | docs <prepare|generate|render>\n"
+  );
+  process.exit(2);
+}
+
+// Portable "run only when executed directly" (works on Node 18+; import.meta.main
+// is too new to rely on). Importing this file for tests has no side effects.
+const isMain = (() => {
+  try {
+    return process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+})();
+if (isMain) main();
+
+/* ================= exports (for tests / reuse) ================= */
+export { resolvePlan, composePlanFeedback, composeReviewFeedback, collectDiff, textFor, TEXT };
