@@ -18,7 +18,10 @@ simplifies, organizes and formats.
   - **Gemini CLI**: runs the locally installed, already-authenticated Gemini CLI
     in headless mode via a safe `spawn` (argument array, content on stdin, no
     shell, isolated temp workdir, **no tool auto-approval**). No separate API key
-    required when CLI auth is configured.
+    required when CLI auth is configured. Authentication works via the Gemini
+    CLI's own OAuth creds (under `$HOME`) or a `GEMINI_API_KEY` — khota forwards
+    an allowlist of auth vars (`GEMINI_API_KEY`, `GOOGLE_API_KEY`, Vertex vars)
+    to the CLI and nothing else.
 - **New skills / commands** — `/khota:docs`, `/khota:setup`, `/khota:settings`,
   `/khota:doctor` (added as skills, consistent with `/khota:review`).
 - **Persistent configuration** at `~/.khota/config.json`, overridable per session

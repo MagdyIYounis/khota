@@ -52,6 +52,27 @@ test("timeout kills the process and is classified", async () => {
   await assert.rejects(() => run("timeout", { timeoutMs: 300 }), (e) => e.code === CODES.TIMEOUT);
 });
 
+test("forwards GEMINI_API_KEY to the CLI (API-key auth path)", async () => {
+  process.env.GEMINI_API_KEY = "test-key-123";
+  try {
+    const out = await run("env");
+    assert.match(out, /GEMINI_API_KEY=present/);
+  } finally {
+    delete process.env.GEMINI_API_KEY;
+  }
+});
+
+test("does NOT forward unrelated env to the CLI", async () => {
+  process.env.SOME_SECRET_XYZ = "nope";
+  try {
+    // 'env' mode only reports GEMINI_API_KEY; absence here confirms the allowlist.
+    const out = await run("env");
+    assert.match(out, /GEMINI_API_KEY=absent/);
+  } finally {
+    delete process.env.SOME_SECRET_XYZ;
+  }
+});
+
 test("missing CLI => not-installed", async () => {
   await assert.rejects(
     () => geminiProvider.generate("x", { cfg: { command: "definitely-not-a-real-cli-xyz", timeoutMs: 2000 } }),

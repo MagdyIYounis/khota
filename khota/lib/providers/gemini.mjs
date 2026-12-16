@@ -13,6 +13,17 @@ import os from "node:os";
 import path from "node:path";
 import { CODES, ProviderError, buildPrompt, assertUsableOutput } from "./base.mjs";
 
+// Auth-related environment the CLI needs, forwarded explicitly (allowlist only).
+// OAuth creds live under HOME (~/.gemini); API-key users set one of these.
+const AUTH_ENV = [
+  "GEMINI_API_KEY",
+  "GOOGLE_API_KEY",
+  "GOOGLE_GENAI_USE_VERTEXAI",
+  "GOOGLE_CLOUD_PROJECT",
+  "GOOGLE_CLOUD_LOCATION",
+  "GOOGLE_APPLICATION_CREDENTIALS",
+];
+
 const QUOTA_RE = /quota|rate.?limit|resource exhausted|too many requests|\b429\b|exhausted/i;
 const AUTH_RE = /unauthenticated|not (?:logged|signed) in|login required|credential|api[_ ]?key|permission denied|\b401\b|\b403\b|oauth/i;
 
@@ -64,14 +75,17 @@ export const geminiProvider = {
     const args = ["-m", model, "-p", prompt];
 
     const workdir = mkdtempSync(path.join(os.tmpdir(), "khota-gemini-"));
+    // A clean, minimal environment: PATH/HOME/… to run and find OAuth creds, plus
+    // only the allowlisted auth variables that are actually set (e.g. GEMINI_API_KEY).
+    const childEnv = { PATH: process.env.PATH, HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE, LANG: process.env.LANG };
+    for (const k of AUTH_ENV) if (process.env[k]) childEnv[k] = process.env[k];
     return new Promise((resolve, reject) => {
       let child;
       try {
         child = spawn(command, args, {
           cwd: workdir,
           stdio: ["pipe", "pipe", "pipe"],
-          // A clean, minimal environment; keep PATH/HOME so the CLI finds its own creds.
-          env: { PATH: process.env.PATH, HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE, LANG: process.env.LANG },
+          env: childEnv,
         });
       } catch (e) {
         rmSync(workdir, { recursive: true, force: true });

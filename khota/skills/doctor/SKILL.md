@@ -18,6 +18,6 @@ It checks: Node version, config file path, output dir, the resolved settings, wh
 Interpreting it:
 - The only **hard failure** (exit 1) is provider = `gemini` while the Gemini CLI isn't found. Fix: install/sign in to the Gemini CLI, or `config set provider claude`.
 - **No PDF renderer** is not a failure — PDF is skipped and HTML is produced instead. To enable PDF, install Google Chrome/Chromium or wkhtmltopdf.
-- Gemini authentication can't be proven without a live call; if generation later returns an `auth` error, the user needs to sign in to their Gemini CLI.
+- Gemini authentication can't be proven without a live call; if generation later returns an `auth` error, the user needs to authenticate the Gemini CLI. The free OAuth "Code Assist for individuals" login is being retired by Google — the reliable path is a **Gemini API key** from https://aistudio.google.com/apikey set as `GEMINI_API_KEY` in Claude Code's environment (khota forwards it to the CLI).
 
 Summarize the result for the user and suggest the exact fix for anything marked ✗.

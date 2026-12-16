@@ -26,6 +26,9 @@ process.stdin.on("end", () => {
       process.exit(1);
     case "empty":
       process.exit(0);
+    case "env":
+      process.stdout.write("GEMINI_API_KEY=" + (process.env.GEMINI_API_KEY ? "present" : "absent") + "\n");
+      process.exit(0);
     case "fail":
       process.stderr.write("boom\n");
       process.exit(2);
