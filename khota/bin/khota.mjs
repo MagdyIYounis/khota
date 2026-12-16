@@ -461,7 +461,8 @@ async function docsMode(args) {
       const cfg = cfgWith(f);
       const r = await ENGINE.render({
         simplifiedPath: f.simplified, simplifiedText: typeof f.text === "string" ? f.text : undefined,
-        originalPath: f.original, name: f.name, provider: f.provider || cfg.provider, cfg,
+        originalPath: f.original, name: f.name, provider: f.provider || cfg.provider,
+        imagesBaseDir: typeof f["images-dir"] === "string" ? f["images-dir"] : undefined, cfg,
       });
       printJson({ ok: true, ...r });
       return process.exit(0);

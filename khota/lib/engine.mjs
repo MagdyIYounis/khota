@@ -108,6 +108,7 @@ export async function render({
   originalPath,
   name,
   provider,
+  imagesBaseDir,
   cfg = resolveConfig(),
 } = {}) {
   const md = simplifiedText != null ? String(simplifiedText) : readFileSync(path.resolve(simplifiedPath), "utf8");
@@ -139,7 +140,8 @@ export async function render({
 
   let html = null;
   if (formats.includes("html") || formats.includes("pdf")) {
-    html = renderHtml({ markdown: md, title, provider: prov, language: lang });
+    const imgBase = imagesBaseDir || (originalPath ? path.dirname(path.resolve(originalPath)) : dir);
+    html = await renderHtml({ markdown: md, title, provider: prov, language: lang, imagesBaseDir: imgBase, cfg });
   }
   if (formats.includes("html")) {
     const p = guard(path.join(dir, `${docName}.doc.html`));

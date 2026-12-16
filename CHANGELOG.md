@@ -38,6 +38,12 @@ simplifies, organizes and formats.
   per-block RTL), and **PDF** via a detected local renderer (headless
   Chrome/Chromium/Edge/Brave or wkhtmltopdf); when none is found, PDF is skipped
   and HTML is produced instead.
+- **Images & diagrams** — Markdown `![alt](path)` images are supported; local
+  files are inlined as base64 so the HTML/PDF stay self-contained. Fenced
+  ```mermaid blocks are rendered to **inline SVG** server-side via the detected
+  headless Chrome (no script in the output); if Chrome/Mermaid is unavailable the
+  diagram gracefully falls back to a code block. Optional `ui/vendor/mermaid.min.js`
+  makes diagram rendering fully offline.
 - **Arabic & RTL** throughout: each block takes its direction from its own text,
   so Arabic is RTL, English LTR and code LTR, even when mixed.
 - **Workflow integration** — after plan approval or code review, docs can be

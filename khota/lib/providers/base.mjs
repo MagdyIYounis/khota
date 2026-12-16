@@ -39,7 +39,7 @@ export function buildPrompt({ style = "simplified", language = "auto", delivery 
       ? "Keep technical depth; improve structure and readability only."
       : style === "concise"
       ? "Be brief: short sections, tight sentences, only the essentials."
-      : "Use plain, natural language. Explain technical terms. Cover what / why / how. Add step-by-step explanations, practical examples, and tables or Mermaid diagrams where they help.";
+      : "Use plain, natural language. Explain technical terms. Cover what / why / how. Add step-by-step explanations, practical examples, tables, and diagrams. For diagrams, emit fenced ```mermaid code blocks (flowchart, sequence, etc.) — khota renders them to images. Reference images with standard Markdown ![alt](path) when relevant.";
 
   return [
     "You are a documentation writer. You are given technical content that was already analyzed and decided by someone else.",

@@ -44,3 +44,31 @@ test("inline formatting and safe links", () => {
 test("escapeHtml covers the dangerous characters", () => {
   assert.equal(escapeHtml(`<>&"'`), "&lt;&gt;&amp;&quot;&#39;");
 });
+
+test("images: remote allowed by default, local dropped without a resolver", () => {
+  assert.match(renderMarkdown("![logo](https://x.test/y.png)"), /<img alt="logo" src="https:\/\/x\.test\/y\.png"/);
+  // default resolver drops local paths -> only alt text remains
+  const local = renderMarkdown("![diagram](pic.png)");
+  assert.ok(!/<img/.test(local));
+  assert.match(local, /diagram/);
+});
+
+test("image resolver can inline/replace a src", () => {
+  const html = renderMarkdown("![x](a.png)", { resolveImage: () => "data:image/png;base64,ZZ" });
+  assert.match(html, /<img alt="x" src="data:image\/png;base64,ZZ"/);
+});
+
+test("mermaid fences are collected and placeholdered", () => {
+  const diagrams = [];
+  const html = renderMarkdown("# T\n\n```mermaid\nflowchart TD\n A-->B\n```", { diagrams });
+  assert.equal(diagrams.length, 1);
+  assert.match(diagrams[0], /flowchart TD/);
+  assert.match(html, /<div class="khota-diagram" data-diagram="0">/);
+});
+
+test("a normal code fence is not treated as a diagram", () => {
+  const diagrams = [];
+  const html = renderMarkdown("```js\nconst x=1\n```", { diagrams });
+  assert.equal(diagrams.length, 0);
+  assert.match(html, /<pre dir="ltr"><code>const x=1<\/code><\/pre>/);
+});

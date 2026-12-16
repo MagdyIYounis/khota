@@ -84,6 +84,7 @@ khota can turn a finished plan or technical analysis into **simplified, well-org
 - **Commands** — `/khota:setup` (configure), `/khota:settings` (view/change), `/khota:docs` (generate), `/khota:doctor` (diagnose).
 - **Safe by design** — secrets are redacted before anything is sent to a provider, originals are never overwritten, generated HTML runs no scripts, it never silently falls back to another provider, and every document says which provider made it.
 - **Formats** — PDF uses a local headless Chrome/Chromium (or wkhtmltopdf); if none is installed, HTML is produced instead.
+- **Images & diagrams** — your own images (`![alt](path)`) are inlined into the HTML/PDF as base64, and ` ```mermaid ` diagrams are rendered to inline SVG via Chrome (falling back to a code block if unavailable).
 
 Quick start:
 
@@ -177,6 +178,7 @@ khota يقدر يحوّل الخطة أو التحليل التقني لـ **ت�
 - **الأوامر** — `/khota:setup` للإعداد، و `/khota:settings` للعرض والتعديل، و `/khota:docs` للإنشاء، و `/khota:doctor` للفحص.
 - **آمن من التصميم** — الأسرار بتتشال قبل ما أي حاجة تتبعت للمزوّد، والملف الأصلي عمره ما بيتكتب فوقه، والـ HTML المتولّد مبيشغّلش أي scripts، ومفيش تحويل صامت لمزوّد تاني، وكل مستند بيقول مين اللي عمله.
 - **الصيغ** — الـ PDF بيستخدم Chrome/Chromium محلي (أو wkhtmltopdf)؛ لو مفيش، بيطلّع HTML بدلها.
+- **الصور والمخططات** — صورك (`![alt](path)`) بتتدمج جوّه الـ HTML/PDF كـ base64، ومخططات ` ```mermaid ` بتتحوّل لصور SVG عن طريق Chrome (ولو مش متاح بترجع بلوك كود).
 
 الإعدادات في `~/.khota/config.json` (ومتغيّرات البيئة `KHOTA_DOCS_*`). القيم الافتراضية بتخلّي Claude هو المزوّد والتوليد التلقائي مقفول، فالتثبيتات الحالية مش هتتأثر.
 

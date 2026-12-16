@@ -71,6 +71,13 @@ th, td { border: 1px solid var(--line-2); padding: 8px 12px; text-align: start; 
 thead th { background: var(--surface-2); font-weight: 650; }
 tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
 
+/* images & diagrams */
+img { max-width: 100%; height: auto; border-radius: 8px; }
+.content figure { margin: 1.2em 0; text-align: center; }
+.content figure img { display: block; margin: 0 auto; }
+.khota-diagram { margin: 1.2em 0; text-align: center; overflow-x: auto; }
+.khota-diagram svg { max-width: 100%; height: auto; }
+
 .doc-foot { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .78em; }
 
 /* print / PDF */
